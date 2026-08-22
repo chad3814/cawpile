@@ -48,7 +48,7 @@ export default function ReviewOgCard({
         backgroundColor: BG_COLOR,
         color: TEXT_COLOR,
         padding: 48,
-        fontFamily: 'Geist',
+        fontFamily: 'Geist, "Noto Sans"',
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'row' }}>
