@@ -4,7 +4,7 @@
 import { fetchCoverAsDataUrl } from '@/lib/og/fetchCover';
 
 function imageResponse(bytes: Uint8Array, contentType = 'image/jpeg'): Response {
-  return new Response(bytes, { status: 200, headers: { 'content-type': contentType } });
+  return new Response(Buffer.from(bytes), { status: 200, headers: { 'content-type': contentType } });
 }
 
 describe('fetchCoverAsDataUrl', () => {
