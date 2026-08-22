@@ -60,12 +60,38 @@ public page in the app uses "noindex when the content is missing, `index, follow
 when it is found": `/b/[bookId]`, `/u/[username]`, `/a/[authorName]`,
 `/books/[section]`. The share page is the sole exception.
 
-The noindex also protects nothing today. `getBookPageData` selects `shareToken`,
-`user.username`, `review`, the full rating, and `finishDate` for every shared review
-and renders them on `/b/[bookId]`, which **is** `index, follow`. The review content
-and its share token are therefore already crawlable; the share page simply is not the
-URL that ranks. Removing the noindex changes which URL search engines surface, not
-what is exposed.
+The noindex also protects less than it looks like it does. `getBookPageData` selects
+`shareToken`, `user.username`, `review`, the full rating, and `finishDate` for every
+shared review and renders them on `/b/[bookId]`, which **is** `index, follow`. The
+review content and its share token are therefore already crawlable for reviews that
+appear on the book page; the share page simply is not the URL that ranks for them.
+
+**Correction (added in final review):** the original version of this section stopped
+there and concluded "removing the noindex changes which URL search engines surface,
+not what is exposed." That overstates it — four things are newly exposed to indexing
+that `/b/[bookId]` never surfaces:
+
+1. **Book club name** — free text, rendered at
+   `src/components/share/PublicReviewDisplay.tsx:192` when `showBookClubs` is on.
+   `getBookPageData` never selects it.
+2. **Readathon name** — same file, `:204`, gated on `showReadathons`. Also never
+   selected by `getBookPageData`.
+3. **Start date** — same file, `:172-190`, gated on `showDates`. `getBookPageData`
+   selects only `finishDate` (`src/lib/db/getBookPageData.ts:100,126`), never
+   `startDate`.
+4. **Reviews the book page never lists at all.** Its query requires
+   `status: 'COMPLETED'` and a non-null rating (`getBookPageData.ts:88-91`) and caps
+   results at `REVIEW_LIMIT = 100` (`:17,97`). A book with more than 100 shared
+   reviews hides everything past rank 100 from `/b/[bookId]`; a user who un-completes
+   a book or deletes their rating after sharing keeps a live, now-indexable share
+   page that appears on the book page nowhere.
+
+The three metadata fields (1–3) are each behind their own existing per-share toggle —
+`showDates`, `showBookClubs`, `showReadathons` — which is why exposing them here is
+judged acceptable: a user who has already chosen to publish that field is the only
+one affected, and it is opt-in, not a default. Category 4 is a genuine widening of
+what the site indexes, not just of which URL ranks for it, and is accepted as the
+cost of a simple, uniform robots rule rather than a per-condition one.
 
 **Change:** the found branch returns `robots: 'index, follow'`. The not-found branch
 keeps `noindex, nofollow`, matching the other four pages.
