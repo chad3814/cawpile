@@ -31,6 +31,18 @@ const BLANK_PNG = Buffer.from(
 );
 
 /**
+ * `ImageResponse` sets its own `Cache-Control` (a 1-year immutable default)
+ * which is lost once a route returns a plain `Response`, so this rebuilds an
+ * explicit one consistent with the route's own `export const revalidate`.
+ */
+function ogHeaders(revalidateSeconds: number): HeadersInit {
+  return {
+    'Content-Type': OG_CONTENT_TYPE,
+    'Cache-Control': `public, max-age=${revalidateSeconds}, must-revalidate`,
+  };
+}
+
+/**
  * Render a card to a PNG `Response`, resolving `ImageResponse` to bytes
  * inside a try/catch rather than returning it directly.
  *
@@ -39,21 +51,13 @@ const BLANK_PNG = Buffer.from(
  * the route entirely and the crawler sees a broken stream instead of a card.
  * Awaiting `.arrayBuffer()` here surfaces that error synchronously so it can
  * be caught and turned into a fallback card instead.
- *
- * `ImageResponse` also sets its own `Cache-Control` (a 1-year immutable
- * default) which is lost once we return a plain `Response`, so callers pass
- * an explicit `revalidateSeconds` consistent with the route's own
- * `export const revalidate` to replace it.
  */
 export async function renderOgResponse(
   element: ReactElement,
   fonts: OgFont[],
   revalidateSeconds: number
 ): Promise<Response> {
-  const headers = {
-    'Content-Type': OG_CONTENT_TYPE,
-    'Cache-Control': `public, max-age=${revalidateSeconds}, must-revalidate`,
-  };
+  const headers = ogHeaders(revalidateSeconds);
 
   try {
     const response = new ImageResponse(element, { ...OG_CARD_SIZE, fonts });
@@ -74,4 +78,43 @@ export async function renderOgResponse(
       return new Response(BLANK_PNG, { headers });
     }
   }
+}
+
+/**
+ * A module-level cache slot for a rendered not-found/error card. Create one
+ * per route with `createOgResponseCache()` and reuse it across requests to
+ * that route's lambda instance.
+ */
+export interface OgResponseCache {
+  bytes: ArrayBuffer | null;
+}
+
+export function createOgResponseCache(): OgResponseCache {
+  return { bytes: null };
+}
+
+/**
+ * Like `renderOgResponse`, but caches the rendered bytes in `cache` after the
+ * first successful render and re-serves them on subsequent calls without
+ * touching Satori again.
+ *
+ * Intended for "not found" cards: unauthenticated requests to a bogus token
+ * or id would otherwise pay for a fresh Satori render (and, for the share
+ * route, a DB query) on every single miss, including repeated misses on the
+ * same garbage input. Caching by lambda instance means the identical
+ * not-found PNG bytes are re-served instead of regenerated.
+ */
+export async function renderCachedOgResponse(
+  cache: OgResponseCache,
+  element: ReactElement,
+  fonts: OgFont[],
+  revalidateSeconds: number
+): Promise<Response> {
+  if (cache.bytes) {
+    return new Response(cache.bytes, { headers: ogHeaders(revalidateSeconds) });
+  }
+
+  const response = await renderOgResponse(element, fonts, revalidateSeconds);
+  cache.bytes = await response.arrayBuffer();
+  return new Response(cache.bytes, { headers: ogHeaders(revalidateSeconds) });
 }

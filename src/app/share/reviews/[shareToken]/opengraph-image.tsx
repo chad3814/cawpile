@@ -8,7 +8,11 @@ import {
 } from '@/lib/og/cardData';
 import { fetchCoverAsDataUrl } from '@/lib/og/fetchCover';
 import { loadOgFonts } from '@/lib/og/fonts';
-import { renderOgResponse } from '@/lib/og/renderOgResponse';
+import {
+  createOgResponseCache,
+  renderCachedOgResponse,
+  renderOgResponse,
+} from '@/lib/og/renderOgResponse';
 import { getCoverImageUrl } from '@/lib/utils/getCoverImageUrl';
 import { BookType } from '@/types/cawpile';
 
@@ -26,6 +30,18 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
   footer: null,
   hasRating: false,
 };
+
+/**
+ * Share tokens are always `nanoid(21)` — alphabet `A-Za-z0-9_-`, fixed
+ * length 21 — as generated in `src/app/api/user/books/[id]/share/route.ts`.
+ * Every `SharedReview` row has been created with this exact shape since the
+ * feature launched, so asserting it here is safe: it rejects obviously bogus
+ * tokens (wrong length, path segments, SQL, etc.) before they reach the
+ * database, with zero risk of 404ing a real token.
+ */
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{21}$/;
+
+const notFoundCache = createOgResponseCache();
 
 type SharedReviewForCard = NonNullable<
   Awaited<ReturnType<typeof findSharedReview>>
@@ -97,14 +113,18 @@ export default async function Image({
 }) {
   const { shareToken } = await params;
 
-  const result = await loadSharedReview(shareToken);
-
   // loadOgFonts() is intentionally left unguarded: a missing vendored font is
   // a deploy-time defect and should fail loudly rather than be swallowed.
   const fonts = await loadOgFonts();
 
+  if (!SHARE_TOKEN_PATTERN.test(shareToken)) {
+    return renderCachedOgResponse(notFoundCache, <ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
+  }
+
+  const result = await loadSharedReview(shareToken);
+
   if (result.status !== 'found') {
-    return renderOgResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
+    return renderCachedOgResponse(notFoundCache, <ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
   }
 
   const { edition, cawpileRating, preferredCoverProvider } = result.sharedReview.userBook;

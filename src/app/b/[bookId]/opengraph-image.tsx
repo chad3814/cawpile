@@ -9,7 +9,11 @@ import {
 } from '@/lib/og/cardData';
 import { fetchCoverAsDataUrl } from '@/lib/og/fetchCover';
 import { loadOgFonts } from '@/lib/og/fonts';
-import { renderOgResponse } from '@/lib/og/renderOgResponse';
+import {
+  createOgResponseCache,
+  renderCachedOgResponse,
+  renderOgResponse,
+} from '@/lib/og/renderOgResponse';
 import { getCoverImageUrl } from '@/lib/utils/getCoverImageUrl';
 import { BookType } from '@/types/cawpile';
 
@@ -27,6 +31,8 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
   footer: null,
   hasRating: false,
 };
+
+const notFoundCache = createOgResponseCache();
 
 /**
  * Look up the book page data, distinguishing "not found" (null) from "the
@@ -63,7 +69,7 @@ export default async function Image({
   const fonts = await loadOgFonts();
 
   if (result.status !== 'found') {
-    return renderOgResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
+    return renderCachedOgResponse(notFoundCache, <ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
   }
 
   const { data } = result;
