@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    '/share/reviews/[shareToken]/opengraph-image': ['./src/lib/og/fonts/**'],
+    '/b/[bookId]/opengraph-image': ['./src/lib/og/fonts/**'],
+  },
   images: {
     loader: 'default',
     unoptimized: true,
