@@ -41,6 +41,13 @@ export interface AggregatedCawpileRating {
   average: number;
 }
 
+export interface BookCardData {
+  book: BookPageData['book'];
+  edition: BookPageData['edition'];
+  aggregatedRating: AggregatedCawpileRating | null;
+  totalRatingCount: number;
+}
+
 export interface PublicBookReview {
   shareToken: string;
   user: {

@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma';
-import { AggregatedCawpileRating, BookPageData, PublicBookReview } from '@/types/book-page';
+import { AggregatedCawpileRating, BookCardData, BookPageData, PublicBookReview } from '@/types/book-page';
 
 const FACET_KEYS = ['characters', 'atmosphere', 'writing', 'plot', 'intrigue', 'logic', 'enjoyment'] as const;
 
@@ -16,7 +16,13 @@ const RATING_SELECT = {
 
 const REVIEW_LIMIT = 100;
 
-export async function getBookPageData(bookId: string): Promise<BookPageData | null> {
+/**
+ * Look up a book's title/authors/edition and its aggregate CAWPILE rating —
+ * the minimum data needed to render a card (e.g. the OG image). Deliberately
+ * excludes the public reviews query, which is the expensive part of
+ * getBookPageData and unnecessary for a card that only shows the aggregate.
+ */
+export async function getBookCardData(bookId: string): Promise<BookCardData | null> {
   const book = await prisma.book.findUnique({
     where: { id: bookId },
     include: {
@@ -82,6 +88,30 @@ export async function getBookPageData(bookId: string): Promise<BookPageData | nu
     };
   }
 
+  return {
+    book: {
+      id: book.id,
+      title: book.title,
+      authors: book.authors,
+      bookType: book.bookType,
+    },
+    edition: {
+      id: edition.id,
+      title: edition.title,
+      defaultCoverProvider: edition.defaultCoverProvider,
+      googleBook: edition.googleBook,
+      hardcoverBook: edition.hardcoverBook,
+      ibdbBook: edition.ibdbBook,
+    },
+    aggregatedRating,
+    totalRatingCount: ratingCount,
+  };
+}
+
+export async function getBookPageData(bookId: string): Promise<BookPageData | null> {
+  const cardData = await getBookCardData(bookId);
+  if (!cardData) return null;
+
   // Query 2: Public reviews, ordered by rating desc then shareToken asc, capped
   const sharedUserBooks = await prisma.userBook.findMany({
     where: {
@@ -127,23 +157,8 @@ export async function getBookPageData(bookId: string): Promise<BookPageData | nu
   }));
 
   return {
-    book: {
-      id: book.id,
-      title: book.title,
-      authors: book.authors,
-      bookType: book.bookType,
-    },
-    edition: {
-      id: edition.id,
-      title: edition.title,
-      defaultCoverProvider: edition.defaultCoverProvider,
-      googleBook: edition.googleBook,
-      hardcoverBook: edition.hardcoverBook,
-      ibdbBook: edition.ibdbBook,
-    },
-    aggregatedRating,
+    ...cardData,
     publicReviews,
     reviewsCapped: publicReviews.length >= REVIEW_LIMIT,
-    totalRatingCount: ratingCount,
   };
 }

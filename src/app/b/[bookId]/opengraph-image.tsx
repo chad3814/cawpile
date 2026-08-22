@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
-import { getBookPageData } from '@/lib/db/getBookPageData';
-import { BookPageData } from '@/types/book-page';
+import { getBookCardData } from '@/lib/db/getBookPageData';
+import { BookCardData } from '@/types/book-page';
 import ReviewOgCard from '@/components/share/ReviewOgCard';
 import {
   OG_CARD_SIZE,
@@ -39,9 +39,9 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
  */
 async function loadBookPageData(
   bookId: string
-): Promise<{ status: 'found'; data: BookPageData } | { status: 'not-found' } | { status: 'error' }> {
+): Promise<{ status: 'found'; data: BookCardData } | { status: 'not-found' } | { status: 'error' }> {
   try {
-    const data = await getBookPageData(bookId);
+    const data = await getBookCardData(bookId);
     return data ? { status: 'found', data } : { status: 'not-found' };
   } catch (error) {
     console.error('opengraph-image: failed to load book page data', bookId, error);
