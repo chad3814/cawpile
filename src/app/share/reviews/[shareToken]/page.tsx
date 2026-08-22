@@ -36,18 +36,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const bookTitle = sharedReview.userBook.edition.title || sharedReview.userBook.edition.book.title
   const reviewText = sharedReview.userBook.review
+  const description = reviewText
+    ? reviewText.substring(0, 160)
+    : `CAWPILE rating for ${bookTitle}`
 
   return {
     title: `${bookTitle} - Review | Cawpile`,
-    description: reviewText
-      ? reviewText.substring(0, 160)
-      : `CAWPILE rating for ${bookTitle}`,
+    description,
     robots: 'index, follow',
     openGraph: {
       title: `${bookTitle} - Review`,
-      description: reviewText
-        ? reviewText.substring(0, 160)
-        : `CAWPILE rating for ${bookTitle}`,
+      description,
       type: 'article',
       url: `/share/reviews/${shareToken}`,
     },
