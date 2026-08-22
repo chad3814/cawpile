@@ -37,6 +37,16 @@ describe('truncate', () => {
   test('trims trailing whitespace before the ellipsis', () => {
     expect(truncate('abcd     ef', 6)).toBe('abcd…');
   });
+
+  test('does not split a surrogate pair at the truncation boundary', () => {
+    const value = '🏠'.repeat(61);
+    expect(truncate(value, 60)).toBe(`${'🏠'.repeat(59)}…`);
+  });
+
+  test('leaves astral-plane strings at or under max untouched', () => {
+    const value = '🏠'.repeat(60);
+    expect(truncate(value, 60)).toBe(value);
+  });
 });
 
 describe('firstNonBlank', () => {
@@ -94,6 +104,13 @@ describe('buildReviewCardProps', () => {
   test('falls back to "a reader" when both are blank', () => {
     const props = buildReviewCardProps({ ...base, user: { username: '', name: null } });
     expect(props.footer).toBe('review by a reader');
+  });
+
+  test('truncates a very long username so the footer stays on one line', () => {
+    const longUsername = 'a'.repeat(100);
+    const props = buildReviewCardProps({ ...base, user: { username: longUsername, name: null } });
+    expect(props.footer).toHaveLength(48);
+    expect(props.footer?.endsWith('…')).toBe(true);
   });
 
   test('joins multiple authors', () => {

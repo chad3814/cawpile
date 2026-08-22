@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ? reviewText.substring(0, 160)
         : `CAWPILE rating for ${bookTitle}`,
       type: 'article',
+      url: `/share/reviews/${shareToken}`,
     },
     twitter: {
       card: 'summary_large_image',

@@ -38,6 +38,7 @@ function findSharedReview(shareToken: string) {
       user: { select: { username: true, name: true } },
       userBook: {
         select: {
+          preferredCoverProvider: true,
           cawpileRating: {
             select: {
               average: true,
@@ -53,7 +54,6 @@ function findSharedReview(shareToken: string) {
           edition: {
             select: {
               title: true,
-              authors: true,
               defaultCoverProvider: true,
               customCoverUrl: true,
               hardcoverBook: { select: { imageUrl: true } },
@@ -108,12 +108,14 @@ export default async function Image({
     return new ImageResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, { ...size, fonts });
   }
 
-  const { edition, cawpileRating } = result.sharedReview.userBook;
-  const coverDataUrl = await fetchCoverAsDataUrl(getCoverImageUrl(edition));
+  const { edition, cawpileRating, preferredCoverProvider } = result.sharedReview.userBook;
+  const coverDataUrl = await fetchCoverAsDataUrl(
+    getCoverImageUrl(edition, preferredCoverProvider)
+  );
 
   const props = buildReviewCardProps({
     title: edition.title || edition.book.title,
-    authors: edition.authors.length > 0 ? edition.authors : edition.book.authors,
+    authors: edition.book.authors,
     bookType: (edition.book.bookType || 'FICTION') as BookType,
     rating: cawpileRating,
     user: result.sharedReview.user,

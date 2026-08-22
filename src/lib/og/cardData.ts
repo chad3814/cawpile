@@ -10,6 +10,7 @@ export const OG_CONTENT_TYPE = 'image/png';
 
 const TITLE_MAX_CHARS = 60;
 const AUTHORS_MAX_CHARS = 50;
+const FOOTER_MAX_CHARS = 48;
 
 export interface OgFacet {
   letter: string;
@@ -49,8 +50,12 @@ export interface BookCardInput {
 }
 
 export function truncate(value: string, max: number): string {
-  if (value.length <= max) return value;
-  return `${value.slice(0, max - 1).trimEnd()}…`;
+  // Split by code point rather than UTF-16 code unit so a surrogate pair
+  // (e.g. an astral-plane emoji) is never sliced in half — that would leave
+  // a lone surrogate that renders as a broken glyph.
+  const codePoints = Array.from(value);
+  if (codePoints.length <= max) return value;
+  return `${codePoints.slice(0, max - 1).join('').trimEnd()}…`;
 }
 
 export function firstNonBlank(
@@ -83,7 +88,7 @@ export function buildReviewCardProps(input: ReviewCardInput): ReviewOgCardProps 
     coverDataUrl: input.coverDataUrl,
     stars: input.rating ? convertToStars(input.rating.average) : 0,
     facets: buildFacets(input.rating, input.bookType),
-    footer: `review by ${reviewer}`,
+    footer: truncate(`review by ${reviewer}`, FOOTER_MAX_CHARS),
     hasRating: input.rating !== null,
   };
 }
@@ -97,7 +102,7 @@ export function buildBookCardProps(input: BookCardInput): ReviewOgCardProps {
     coverDataUrl: input.coverDataUrl,
     stars: input.aggregatedRating ? convertToStars(input.aggregatedRating.average) : 0,
     facets: buildFacets(input.aggregatedRating, input.bookType),
-    footer: `average of ${count} rating${count === 1 ? '' : 's'}`,
+    footer: truncate(`average of ${count} rating${count === 1 ? '' : 's'}`, FOOTER_MAX_CHARS),
     hasRating: input.aggregatedRating !== null,
   };
 }
