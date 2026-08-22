@@ -27,14 +27,12 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
   hasRating: false,
 };
 
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ shareToken: string }>;
-}) {
-  const { shareToken } = await params;
+type SharedReviewForCard = NonNullable<
+  Awaited<ReturnType<typeof findSharedReview>>
+>;
 
-  const sharedReview = await prisma.sharedReview.findUnique({
+function findSharedReview(shareToken: string) {
+  return prisma.sharedReview.findUnique({
     where: { shareToken },
     select: {
       user: { select: { username: true, name: true } },
@@ -69,14 +67,48 @@ export default async function Image({
       },
     },
   });
+}
 
+/**
+ * Look up the shared review, distinguishing "not found" (null) from "the
+ * query threw". A thrown error here (dropped connection, pool exhaustion,
+ * DB unreachable) must not escape the route — that would surface as a 500
+ * to the crawler and produce no unfurl at all, which is the exact failure
+ * this feature exists to prevent. Both outcomes render the same fallback
+ * card, but the distinction is preserved in the return value and the
+ * error case is logged so a real outage is diagnosable.
+ */
+async function loadSharedReview(
+  shareToken: string
+): Promise<{ status: 'found'; sharedReview: SharedReviewForCard } | { status: 'not-found' } | { status: 'error' }> {
+  try {
+    const sharedReview = await findSharedReview(shareToken);
+    return sharedReview ? { status: 'found', sharedReview } : { status: 'not-found' };
+  } catch (error) {
+    console.error('opengraph-image: failed to load shared review', shareToken, error);
+    return { status: 'error' };
+  }
+}
+
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ shareToken: string }>;
+}) {
+  const { shareToken } = await params;
+
+  const result = await loadSharedReview(shareToken);
+
+  // loadOgFonts() and ImageResponse are intentionally left unguarded: a
+  // missing font is unrecoverable and there is no sensible card to render
+  // without one, so that failure should propagate.
   const fonts = await loadOgFonts();
 
-  if (!sharedReview) {
+  if (result.status !== 'found') {
     return new ImageResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, { ...size, fonts });
   }
 
-  const { edition, cawpileRating } = sharedReview.userBook;
+  const { edition, cawpileRating } = result.sharedReview.userBook;
   const coverDataUrl = await fetchCoverAsDataUrl(getCoverImageUrl(edition));
 
   const props = buildReviewCardProps({
@@ -84,7 +116,7 @@ export default async function Image({
     authors: edition.authors.length > 0 ? edition.authors : edition.book.authors,
     bookType: (edition.book.bookType || 'FICTION') as BookType,
     rating: cawpileRating,
-    user: sharedReview.user,
+    user: result.sharedReview.user,
     coverDataUrl,
   });
 
