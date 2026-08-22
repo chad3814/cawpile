@@ -26,6 +26,7 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
   authors: 'This share link may have expired',
   coverDataUrl: null,
   stars: 0,
+  average: null,
   facets: [],
   footer: null,
   hasRating: false,

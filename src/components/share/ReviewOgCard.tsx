@@ -33,6 +33,7 @@ export default function ReviewOgCard({
   authors,
   coverDataUrl,
   stars,
+  average,
   facets,
   footer,
   hasRating,
@@ -93,7 +94,13 @@ export default function ReviewOgCard({
 
           {hasRating ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', flexDirection: 'row', marginTop: 26 }}>
+              <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: 26 }}>
+                {average !== null ? (
+                  <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', marginRight: 28 }}>
+                    <div style={{ fontSize: 40, fontWeight: 700 }}>{average.toFixed(1)}</div>
+                    <div style={{ fontSize: 24, color: TEXT_MUTED_COLOR, marginLeft: 4 }}>/10</div>
+                  </div>
+                ) : null}
                 {[0, 1, 2, 3, 4].map((index) => (
                   <svg
                     key={index}
@@ -147,21 +154,21 @@ export default function ReviewOgCard({
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          fontSize: 22,
+          fontSize: 34,
           color: TEXT_MUTED_COLOR,
         }}
       >
         {footer ? <div>{`${footer} on`}</div> : null}
         <svg
-          width={28}
-          height={28}
+          width={37}
+          height={37}
           viewBox="0 0 24 24"
           fill="none"
           stroke={ACCENT_COLOR}
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ marginLeft: footer ? 10 : 0, marginRight: 8 }}
+          style={{ marginLeft: footer ? 16 : 0, marginRight: 12 }}
         >
           <path d={BOOK_ICON_PATH} />
         </svg>

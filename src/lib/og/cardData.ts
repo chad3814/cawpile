@@ -22,6 +22,8 @@ export interface ReviewOgCardProps {
   authors: string;
   coverDataUrl: string | null;
   stars: number;
+  /** Mean CAWPILE score, 0-10, shown as "7.4/10". Null when unrated. */
+  average: number | null;
   facets: OgFacet[];
   /** Attribution line, e.g. "review by chad3814". Null renders the brand mark alone. */
   footer: string | null;
@@ -87,6 +89,7 @@ export function buildReviewCardProps(input: ReviewCardInput): ReviewOgCardProps 
     authors: formatAuthors(input.authors),
     coverDataUrl: input.coverDataUrl,
     stars: input.rating ? convertToStars(input.rating.average) : 0,
+    average: input.rating ? input.rating.average : null,
     facets: buildFacets(input.rating, input.bookType),
     footer: truncate(`review by ${reviewer}`, FOOTER_MAX_CHARS),
     hasRating: input.rating !== null,
@@ -101,6 +104,7 @@ export function buildBookCardProps(input: BookCardInput): ReviewOgCardProps {
     authors: formatAuthors(input.authors),
     coverDataUrl: input.coverDataUrl,
     stars: input.aggregatedRating ? convertToStars(input.aggregatedRating.average) : 0,
+    average: input.aggregatedRating ? input.aggregatedRating.average : null,
     facets: buildFacets(input.aggregatedRating, input.bookType),
     footer: truncate(`average of ${count} rating${count === 1 ? '' : 's'}`, FOOTER_MAX_CHARS),
     hasRating: input.aggregatedRating !== null,

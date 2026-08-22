@@ -11,6 +11,7 @@ const baseProps: ReviewOgCardProps = {
   authors: 'N. K. Jemisin',
   coverDataUrl: 'data:image/jpeg;base64,AAAA',
   stars: 5,
+  average: 7.4,
   facets: [
     { letter: 'C', score: 10 },
     { letter: 'A', score: 10 },
@@ -75,6 +76,17 @@ describe('ReviewOgCard', () => {
     render(<ReviewOgCard {...baseProps} hasRating={false} />);
     expect(screen.getByText('Not yet rated')).toBeInTheDocument();
     expect(screen.queryByText('C')).not.toBeInTheDocument();
+  });
+
+  test('renders the average out of ten', () => {
+    render(<ReviewOgCard {...baseProps} />);
+    expect(screen.getByText('7.4')).toBeInTheDocument();
+    expect(screen.getByText('/10')).toBeInTheDocument();
+  });
+
+  test('omits the average when unrated', () => {
+    render(<ReviewOgCard {...baseProps} hasRating={false} average={null} />);
+    expect(screen.queryByText('/10')).not.toBeInTheDocument();
   });
 
   test('renders five star glyphs', () => {

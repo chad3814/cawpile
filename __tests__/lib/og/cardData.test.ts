@@ -122,6 +122,14 @@ describe('buildReviewCardProps', () => {
     expect(buildReviewCardProps({ ...base, authors: [] }).authors).toBe('Unknown author');
   });
 
+  test('carries the average through for the /10 display', () => {
+    expect(buildReviewCardProps(base).average).toBe(9.4);
+  });
+
+  test('has a null average when there is no rating', () => {
+    expect(buildReviewCardProps({ ...base, rating: null }).average).toBeNull();
+  });
+
   test('derives the star count from the average', () => {
     expect(buildReviewCardProps(base).stars).toBe(5);
   });

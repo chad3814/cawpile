@@ -27,6 +27,7 @@ const NOT_FOUND_PROPS: ReviewOgCardProps = {
   authors: '',
   coverDataUrl: null,
   stars: 0,
+  average: null,
   facets: [],
   footer: null,
   hasRating: false,
