@@ -22,6 +22,9 @@ export async function fetchCoverAsDataUrl(
     const contentType = response.headers.get('content-type') ?? '';
     if (!contentType.startsWith('image/')) return null;
 
+    const contentLength = response.headers.get('content-length');
+    if (contentLength !== null && Number(contentLength) > MAX_COVER_BYTES) return null;
+
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength === 0 || buffer.byteLength > MAX_COVER_BYTES) return null;
 

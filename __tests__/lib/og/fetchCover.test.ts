@@ -7,6 +7,17 @@ function imageResponse(bytes: Uint8Array, contentType = 'image/jpeg'): Response 
   return new Response(Buffer.from(bytes), { status: 200, headers: { 'content-type': contentType } });
 }
 
+function imageResponseWithContentLength(
+  bytes: Uint8Array,
+  contentLength: number,
+  contentType = 'image/jpeg'
+): Response {
+  return new Response(Buffer.from(bytes), {
+    status: 200,
+    headers: { 'content-type': contentType, 'content-length': String(contentLength) },
+  });
+}
+
 describe('fetchCoverAsDataUrl', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -71,6 +82,36 @@ describe('fetchCoverAsDataUrl', () => {
       .mockResolvedValue(imageResponse(new Uint8Array(2 * 1024 * 1024 + 1)));
 
     expect(await fetchCoverAsDataUrl('https://example.com/huge.jpg')).toBeNull();
+  });
+
+  test('returns null without reading the body when Content-Length exceeds the cap', async () => {
+    const response = imageResponseWithContentLength(new Uint8Array([1]), 2 * 1024 * 1024 + 1);
+    const arrayBufferSpy = jest.spyOn(response, 'arrayBuffer');
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+
+    const result = await fetchCoverAsDataUrl('https://example.com/huge-declared.jpg');
+
+    expect(result).toBeNull();
+    expect(arrayBufferSpy).not.toHaveBeenCalled();
+  });
+
+  test('reads the body and succeeds when Content-Length is under the cap', async () => {
+    const response = imageResponseWithContentLength(new Uint8Array([1, 2, 3]), 3);
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+
+    const result = await fetchCoverAsDataUrl('https://example.com/small-declared.jpg');
+
+    expect(result).toBe(`data:image/jpeg;base64,${Buffer.from([1, 2, 3]).toString('base64')}`);
+  });
+
+  test('falls back to the post-read check when Content-Length is absent', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(imageResponse(new Uint8Array(2 * 1024 * 1024 + 1)));
+
+    const result = await fetchCoverAsDataUrl('https://example.com/huge-undeclared.jpg');
+
+    expect(result).toBeNull();
   });
 
   test('returns null when the fetch rejects (timeout or network error)', async () => {
