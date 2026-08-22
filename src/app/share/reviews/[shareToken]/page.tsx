@@ -42,7 +42,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: reviewText
       ? reviewText.substring(0, 160)
       : `CAWPILE rating for ${bookTitle}`,
-    robots: 'noindex, nofollow'
+    robots: 'index, follow',
+    openGraph: {
+      title: `${bookTitle} - Review`,
+      description: reviewText
+        ? reviewText.substring(0, 160)
+        : `CAWPILE rating for ${bookTitle}`,
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+    },
   }
 }
 

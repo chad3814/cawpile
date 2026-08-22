@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { getBookPageData } from '@/lib/db/getBookPageData';
 import { stripHtmlToText } from '@/lib/utils/sanitize';
-import { getCoverImageUrl } from '@/lib/utils/getCoverImageUrl';
 import BookPageClient from '@/components/book/BookPageClient';
 
 interface PageProps {
@@ -36,8 +35,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? stripHtmlToText(rawDescription).substring(0, 160)
     : `${title} by ${authors} on Cawpile`;
 
-  const coverImageUrl = getCoverImageUrl(data.edition);
-
   return {
     title: `${title} by ${authors} | Cawpile`,
     description,
@@ -46,10 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${title} by ${authors}`,
       description,
       type: 'book',
-      ...(coverImageUrl ? { images: [{ url: coverImageUrl }] } : {}),
     },
     twitter: {
-      card: coverImageUrl ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: `${title} by ${authors} | Cawpile`,
       description,
     },
