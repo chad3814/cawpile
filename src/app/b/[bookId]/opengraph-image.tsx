@@ -1,4 +1,3 @@
-import { ImageResponse } from 'next/og';
 import { getBookCardData } from '@/lib/db/getBookPageData';
 import { BookCardData } from '@/types/book-page';
 import ReviewOgCard from '@/components/share/ReviewOgCard';
@@ -10,6 +9,7 @@ import {
 } from '@/lib/og/cardData';
 import { fetchCoverAsDataUrl } from '@/lib/og/fetchCover';
 import { loadOgFonts } from '@/lib/og/fonts';
+import { renderOgResponse } from '@/lib/og/renderOgResponse';
 import { getCoverImageUrl } from '@/lib/utils/getCoverImageUrl';
 import { BookType } from '@/types/cawpile';
 
@@ -58,13 +58,12 @@ export default async function Image({
 
   const result = await loadBookPageData(bookId);
 
-  // loadOgFonts() and ImageResponse are intentionally left unguarded: a
-  // missing font is unrecoverable and there is no sensible card to render
-  // without one, so that failure should propagate.
+  // loadOgFonts() is intentionally left unguarded: a missing vendored font is
+  // a deploy-time defect and should fail loudly rather than be swallowed.
   const fonts = await loadOgFonts();
 
   if (result.status !== 'found') {
-    return new ImageResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, { ...size, fonts });
+    return renderOgResponse(<ReviewOgCard {...NOT_FOUND_PROPS} />, fonts, revalidate);
   }
 
   const { data } = result;
@@ -79,5 +78,5 @@ export default async function Image({
     coverDataUrl,
   });
 
-  return new ImageResponse(<ReviewOgCard {...props} />, { ...size, fonts });
+  return renderOgResponse(<ReviewOgCard {...props} />, fonts, revalidate);
 }
