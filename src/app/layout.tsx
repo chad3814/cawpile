@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SITE_URL } from "@/lib/siteUrl";
 import SessionProvider from "@/lib/auth-client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cawpile.org"),
+  metadataBase: new URL(SITE_URL),
   title: "CAWPILE - Track Your Reading Journey",
   description: "Track books you read, monitor progress, and discover new reads",
   icons: {
