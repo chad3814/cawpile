@@ -49,11 +49,11 @@ This repo contains two independently deployable services:
 ## Architecture
 
 ### Tech Stack
-- **Frontend**: Next.js 16 (App Router), React 19.1, TypeScript, TailwindCSS 4
+- **Frontend**: Next.js 16 (App Router), React 19.3, TypeScript, TailwindCSS 4
 - **Backend**: Next.js API Routes, Prisma v6.15
 - **Database**: PostgreSQL (Neon serverless)
 - **Authentication**: NextAuth v5 with Google OAuth and Prisma Adapter
-- **Charts**: Recharts v3.2
+- **Charts**: Recharts v3.11
 - **UI**: Headless UI, Heroicons
 
 ### Additional Infrastructure
