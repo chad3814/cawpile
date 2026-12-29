@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Remotion-based video generator for TikTok-style (9:16) monthly reading recap videos from Cawpile book data. Renders animated videos with book covers, ratings, and statistics.
 
-**Stack**: TypeScript 5.6, Remotion 4.0, React 18.3, Express 4.21, Vitest
+**Stack**: TypeScript 7.1, Remotion 4.0, React 18.3, Express 4.21, Vitest
 **Video Output**: 1080x1920 @ 30fps H.264
 
 ## Commands
@@ -16,7 +16,7 @@ npm run dev          # Remotion Studio preview
 npm run server       # Express server on port 3001
 npm run build        # Bundle Remotion project
 npm run render       # Render MonthlyRecap to out/video.mp4
-npm run lint         # ESLint on src/
+npm run lint         # oxlint on src/ and server/
 npm run test         # Vitest watch mode
 npm run test:run     # Vitest single run
 ```

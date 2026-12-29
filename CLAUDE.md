@@ -11,7 +11,8 @@ Cawpile is a book reading tracker with a custom CAWPILE rating system, built wit
 ### Development
 - `npm run dev` - Start development server with Turbopack
 - `npm run build` - Build for production with Turbopack (runs `prisma generate` automatically)
-- `npm run lint` - Run ESLint for code quality checks
+- `npm run lint` - Run oxlint (config in `.oxlintrc.json`)
+- `npm run type-check` - Type-check with TypeScript 7 (`tsc`), cascading into video-gen
 - `npm run make-admin` - Promote a user to admin (runs `scripts/fix-admin-user.ts`)
 - `npm run configure-s3-cors` - Set CORS policy on the S3 bucket (required once per bucket to allow browser presigned URL uploads)
 
@@ -49,7 +50,9 @@ This repo contains two independently deployable services:
 ## Architecture
 
 ### Tech Stack
-- **Frontend**: Next.js 16 (App Router), React 19.3, TypeScript, TailwindCSS 4
+- **Frontend**: Next.js 16 (App Router), React 19.3, TypeScript 7, TailwindCSS 4
+- **TypeScript setup**: both `package.json` files install TS 7 as `@typescript/native` (provides `tsc`) and alias `typescript` to `@typescript/typescript6` (the 6.0 JS API, which `next build`, ts-jest, ts-node and Prisma still `require`). Keep both aliases; replacing `typescript` with TS 7 breaks those tools.
+- **Linting**: oxlint, with `.oxlintrc.json` in the root and in `services/video-gen`. `eslint-disable` comments keep working, because oxlint understands them.
 - **Backend**: Next.js API Routes, Prisma v6.15
 - **Database**: PostgreSQL (Neon serverless)
 - **Authentication**: NextAuth v5 with Google OAuth and Prisma Adapter

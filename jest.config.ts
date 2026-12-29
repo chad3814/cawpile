@@ -19,6 +19,8 @@ const config: Config = {
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {
+        // TypeScript 6+ no longer infers rootDir from the common source directory (TS5011)
+        rootDir: '.',
         jsx: 'react',
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
