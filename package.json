@@ -7,7 +7,7 @@
     "build": "prisma generate && next build --turbopack",
     "start": "next start",
     "type-check": "tsc --noEmit && npm run type-check --prefix services/video-gen",
-    "lint": "eslint && npm run lint --prefix services/video-gen",
+    "lint": "oxlint && npm run lint --prefix services/video-gen",
     "test": "jest && npm run test:run --prefix services/video-gen",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -40,7 +40,6 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
@@ -50,15 +49,15 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "oxlint": "^1.100.0",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
     "tsx": "^4.22.4",
-    "typescript": "^5"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "overrides": {
     "postcss": "^8.5.10"

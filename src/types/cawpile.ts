@@ -203,7 +203,6 @@ export function calculateCawpileAverage(rating: CawpileRating): number {
   const values = Object.entries(rating).filter(
     ([key, val]: [string, string | number | null]) =>
       RATING_KEYS.includes(key) && 'number' === typeof val
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ).map(([_key, val]: [string, number]) => val) as number[];
 
   if (values.length === 0) return 0

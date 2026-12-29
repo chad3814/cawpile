@@ -97,7 +97,7 @@ Visit [http://localhost:3000](http://localhost:3000) to see the application.
 npm run dev          # Start development server with Turbopack
 npm run build        # Build for production (runs prisma generate automatically)
 npm run start        # Start production server
-npm run lint         # Run ESLint (cascades into video-gen)
+npm run lint         # Run oxlint (cascades into video-gen)
 npm run test         # Run all Jest tests (cascades into video-gen Vitest)
 npm run test:watch   # Run tests in watch mode
 npm run test:coverage # Run tests with coverage report
